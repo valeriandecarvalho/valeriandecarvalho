@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="280" viewBox="0 0 1200 280" role="img" aria-label="Welcome to my world">
+  <defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#EFF7EB"/><stop offset="1" stop-color="#DDEBD2"/></linearGradient><pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.2" fill="#89B486" opacity=".22"/></pattern></defs>
+  <rect x="1" y="1" width="1198" height="278" rx="25" fill="url(#bg)" stroke="#89B486" stroke-opacity=".4"/><rect x="2" y="2" width="1196" height="276" rx="24" fill="url(#dots)"/>
+  <g stroke="#89B486" fill="none" opacity=".55" stroke-width="2"><path d="M0 223 C180 223 160 185 280 185 S370 235 480 235 S690 207 750 207 S990 255 1200 189"/><path d="M0 246 C180 246 160 208 280 208 S370 258 480 258 S690 230 750 230 S990 278 1200 212"/><path d="M0 59 C155 12 242 86 393 48 S645 45 770 66 S980 12 1200 54" opacity=".5"/></g>
+  <text x="600" y="144" dominant-baseline="middle" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="56" font-weight="700" fill="#123C31">Welcome to my world</text>
+</svg>
