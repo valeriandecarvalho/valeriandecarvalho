@@ -1,0 +1,63 @@
+name: Profile CI
+on:
+  push:
+    branches: [dev, main]
+  workflow_dispatch:
+  schedule:
+    - cron: '19 4 * * *'
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - run: node scripts/validate.mjs
+      - run: node --check scripts/generate.mjs && node --check scripts/publish.mjs && node --check scripts/synchronize.mjs
+  synchronize:
+    needs: validate
+    if: (github.ref == 'refs/heads/dev' || github.ref == 'refs/heads/main') && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    concurrency:
+      group: profile-source-${{ github.ref_name }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - run: node scripts/synchronize.mjs mirror "$GITHUB_REF_NAME"
+        env:
+          GITLAB_SSH_PRIVATE_KEY_B64: ${{ secrets.GITLAB_SSH_PRIVATE_KEY_B64 }}
+  refresh:
+    needs: validate
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: write
+    concurrency:
+      group: profile-output
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+      - run: node scripts/publish.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLAB_SSH_PRIVATE_KEY_B64: ${{ secrets.GITLAB_SSH_PRIVATE_KEY_B64 }}

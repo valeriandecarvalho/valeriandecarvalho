@@ -1,0 +1,23 @@
+workflow:
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "dev" || $CI_COMMIT_BRANCH == "main"'
+    - when: never
+stages: [validate, refresh]
+default:
+  image: node:22-bookworm
+validate:
+  stage: validate
+  script:
+    - node scripts/validate.mjs
+    - node --check scripts/generate.mjs && node --check scripts/publish.mjs && node --check scripts/synchronize.mjs
+refresh:
+  stage: refresh
+  resource_group: profile-output
+  timeout: 25m
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main" && ($CI_PIPELINE_SOURCE == "schedule" || $CI_PIPELINE_SOURCE == "web")'
+    - when: never
+  script:
+    - command -v ssh >/dev/null || (apt-get update && apt-get install -y --no-install-recommends openssh-client)
+    - export GITHUB_TOKEN="$GITHUB_WRITE_TOKEN"
+    - node scripts/publish.mjs
